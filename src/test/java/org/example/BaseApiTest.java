@@ -1,7 +1,6 @@
 package org.example;
 
 import io.restassured.RestAssured;
-import org.junit.After;
 import org.junit.Before;
 
 public class BaseApiTest {

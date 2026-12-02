@@ -12,6 +12,7 @@ import org.junit.runners.Parameterized;
 import static org.example.objects.CourierData.*;
 import static org.example.objects.CourierSteps.courierCreate;
 import static org.hamcrest.Matchers.equalTo;
+import static org.apache.http.HttpStatus.*;
 
 @RunWith(Parameterized.class) // параметризация, чтоб ее помнить...)
 
@@ -48,7 +49,7 @@ public class CreateCourierWithoutRequiredFieldTest extends BaseApiTest{
         courierCreate(courier)
                 .then()
                 .log().all()
-                .statusCode(400)
+                .statusCode(SC_BAD_REQUEST)
                 .assertThat().body("message", equalTo("Недостаточно данных для создания учетной записи"));
     }
 
@@ -58,7 +59,7 @@ public class CreateCourierWithoutRequiredFieldTest extends BaseApiTest{
         CourierModel courier = new CourierModel(LOGIN, PASSWORD);
        Integer courierID =  CourierSteps.courierLogin(courier).then().extract().path("id"); //.path() - ищет поле
         if (courierID != null) {
-            CourierSteps.courierDelete(courierID).then().statusCode(200);
+            CourierSteps.courierDelete(courierID).then().statusCode(SC_OK);
         }
 
     }

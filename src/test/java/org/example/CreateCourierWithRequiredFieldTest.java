@@ -10,6 +10,7 @@ import org.junit.Test;
 import static org.example.objects.CourierData.*;
 import static org.example.objects.CourierSteps.courierCreate;
 import static org.hamcrest.Matchers.equalTo;
+import static org.apache.http.HttpStatus.*;
 
 public class CreateCourierWithRequiredFieldTest extends BaseApiTest{
 
@@ -37,7 +38,7 @@ public class CreateCourierWithRequiredFieldTest extends BaseApiTest{
         courierCreate(courier)
                 .then()
                 .log().all()
-                .statusCode(201)
+                .statusCode(SC_CREATED)
                 .body("ok", equalTo(true));
     }
 
@@ -49,21 +50,23 @@ public class CreateCourierWithRequiredFieldTest extends BaseApiTest{
 
         courierCreate(courier)
                 .then()
-                .statusCode(201);
+                .statusCode(SC_CREATED);
 
         courierCreate(courier)
                 .then()
                 .log().all()
-                .statusCode(409)
+                .statusCode(SC_CONFLICT)
                 .assertThat().body("message", equalTo("Этот логин уже используется"));
         //тест валится на несоответствии с message из документации с фактическим
     }
     @After
     public void cleanUp() { //код для удаления курьера
         CourierModel courier = new CourierModel(LOGIN, PASSWORD);
-       Integer courierID =  CourierSteps.courierLogin(courier).then().extract().path("id"); //.path() - ищет поле
+       Integer courierID =  CourierSteps.courierLogin(courier)
+               .then()
+               .extract().path("id"); //.path() - ищет поле
         if (courierID != null) {
-            CourierSteps.courierDelete(courierID).then().statusCode(200);
+            CourierSteps.courierDelete(courierID).then().statusCode(SC_OK);
         }
 
     }

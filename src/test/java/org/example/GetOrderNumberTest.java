@@ -11,6 +11,7 @@ import java.util.List;
 
 import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.instanceOf;
+import static org.apache.http.HttpStatus.*;
 
 public class GetOrderNumberTest extends BaseApiTest {
     @Test
@@ -22,13 +23,13 @@ public class GetOrderNumberTest extends BaseApiTest {
 
         int track = OrderSteps.orderCreate(order)
                 .then()
-                .statusCode(201)
+                .statusCode(SC_CREATED)
                 .body("track", instanceOf(Integer.class))
                 .extract().path("track");
 
         OrderSteps.getOrderByTrack(track)
                 .then()
-                .statusCode(200)
+                .statusCode(SC_OK)
                 .contentType(ContentType.JSON)
                 .body("order.track", equalTo(track));
     }
@@ -40,12 +41,12 @@ public class GetOrderNumberTest extends BaseApiTest {
 
         int track = OrderSteps.orderCreate(order)
                 .then()
-                .statusCode(201)
+                .statusCode(SC_CREATED)
                 .extract().path("track");
 
         OrderSteps.getOrderByTrack(track + 100)
                 .then()
-                .statusCode(404)
+                .statusCode(SC_NOT_FOUND)
                 .body("message", equalTo("Заказ не найден"));
     }
     @Test
@@ -54,7 +55,7 @@ public class GetOrderNumberTest extends BaseApiTest {
     public void getOrderWithoutTrackNotSuccess() {
         OrderSteps.getOrderByTrack(null)
                 .then()
-                .statusCode(400)
+                .statusCode(SC_BAD_REQUEST)
                 .body("message", equalTo("Недостаточно данных для поиска"));
     }
 

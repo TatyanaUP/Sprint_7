@@ -6,9 +6,7 @@ import io.restassured.http.ContentType;
 import io.restassured.response.Response;
 
 import static io.restassured.RestAssured.given;
-import static org.example.constants.ApiEndpoint.CREATE_ORDER;
-import static org.example.constants.ApiEndpoint.GET_ORDER_T;
-import static org.hamcrest.Matchers.notNullValue;
+import static org.example.constants.ApiEndpoint.*;
 
 public class OrderSteps {
     @Step("Создание заказа")
@@ -31,5 +29,31 @@ public class OrderSteps {
                 .then()
                 .log().body()
                 .extract().response();
+    }
+    @Step("Получение списка заказов")
+    public static Response getListOrders() {
+        return given().log().all().get(GET_LIST_ORDER).then()
+                .extract().response();
+    }
+    @Step("Принятие заказа (id={orderId}) курьером (courierId={courierId})")
+    public static Response acceptOrder(Integer orderId, Integer courierId) {
+        var request = given()
+                .log().all()
+                .queryParam("courierId", courierId);
+
+        if (orderId != null) {
+            return request
+                    .pathParam("id", orderId)
+                    .put(TAKE_ORDER + "{id}")
+                    .then()
+                    .log().all()
+                    .extract().response();
+        } else {
+            return request
+                    .put(TAKE_ORDER)
+                    .then()
+                    .log().all()
+                    .extract().response();
+        }
     }
 }

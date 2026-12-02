@@ -10,6 +10,7 @@ import org.junit.runners.Parameterized;
 
 import java.util.List;
 
+import static org.apache.http.HttpStatus.SC_CREATED;
 import static org.hamcrest.Matchers.notNullValue;
 
 @RunWith(Parameterized.class)
@@ -37,7 +38,7 @@ public class CreateOrderTest extends BaseApiTest{
     public void createOrderTest(){
         OrderData order = new OrderData(color);
         OrderSteps.orderCreate(order).then().log().all().log().all()
-                .statusCode(201)
+                .statusCode(SC_CREATED)
                 .body("track", notNullValue());
 
     }
